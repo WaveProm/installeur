@@ -12,7 +12,7 @@ Prépare le Mac d'une personne qui rejoint WaveProm, depuis un seul message dans
 
 1. Elle appuie sur Entrée, le message est déjà écrit.
 2. Elle tape le mot de passe de son Mac, dans la fenêtre de macOS.
-3. Elle se connecte à GitHub par « Continue with Google », colle le code, clique sur « Continue » puis « Authorize ».
+3. Elle crée son compte GitHub avec son e-mail et un mot de passe, colle le code, clique sur « Continue » puis « Authorize ».
 4. Elle appuie sur Entrée dans la nouvelle conversation.
 
 ## Ce que fait Claude
