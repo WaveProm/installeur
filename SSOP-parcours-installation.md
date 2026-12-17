@@ -36,3 +36,4 @@
 | Les phrases dites à la personne pendant l'installation | `INSTALL.md` | Claude | une pull request sur ce dépôt |
 
 ## Amendements
+- Le suivi des étapes sort du parcours, sur décision de l'humain : le code personnel sert à l'invitation seule.
