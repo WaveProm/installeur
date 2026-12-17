@@ -1,0 +1,31 @@
+name: bare-mac
+on:
+  push:
+    branches: [consultant-onboarding]
+jobs:
+  tools:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - name: Strip Homebrew, Xcode and the Command Line Tools
+        run: |
+          sudo rm -rf /opt/homebrew /Library/Developer/CommandLineTools /etc/paths.d/homebrew "/Applications/Google Chrome.app"
+          sudo mkdir -p /private/parked && for app in /Applications/Xcode*.app; do sudo mv "$app" /private/parked/; done
+          sudo rm -f /var/db/xcode_select_link /usr/local/bin/git /usr/local/bin/gh /usr/local/bin/jq
+          sudo pkgutil --forget sh.brew.homebrew || true
+          xcode-select -p || echo "no developer tools"
+          stat -f 'console user: %Su' /dev/console; sw_vers -productVersion
+      - name: Package as root, then every tool as the person
+        run: |
+          export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+          curl -fsSL -o /tmp/Homebrew.pkg https://github.com/Homebrew/brew/releases/latest/download/Homebrew.pkg
+          time sudo /bin/bash bin/install-homebrew.sh /tmp/Homebrew.pkg
+          ls -ld /opt/homebrew /opt/homebrew/bin/brew
+          time /bin/bash bin/installer.sh tools || { tail -n 60 ~/Library/Logs/WaveProm/installer.log; exit 1; }
+          ls -l /opt/homebrew/bin/git /opt/homebrew/bin/gh; xattr "/Applications/Google Chrome.app"
+          time /opt/homebrew/bin/brew install node gitleaks >/dev/null
+      - name: Wait for the Command Line Tools left in the background
+        run: |
+          for _ in $(seq 1 60); do xcode-select -p 2>/dev/null && [ -x /Library/Developer/CommandLineTools/usr/bin/git ] && break; sleep 15; done
+          xcode-select -p; /Library/Developer/CommandLineTools/usr/bin/git --version
