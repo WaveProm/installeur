@@ -22,21 +22,31 @@ Lance chaque commande avec le délai maximal de l'outil Bash, 600000 ms.
    ```
    ~/.waveprom/installer/bin/installer.sh tools
    ```
-2. Lance :
+2. Lance `/opt/homebrew/bin/gh auth status`. Si elle répond `Logged in`, passe à l'étape 4 sans rien dire.
+   Sinon, lance :
+   ```
+   open https://github.com/signup
+   ```
+   Dis :
+   « Une page GitHub vient de s'ouvrir, c'est là que WaveProm range ses pages. Tu vas y créer ton compte. »
+   « Entre ton adresse e-mail, un mot de passe que tu choisis et un nom d'utilisateur, par exemple ton prénom et ton nom. N'utilise pas le bouton Google, il tourne en boucle. »
+   « GitHub t'envoie un code par mail. Colle-le dans la page pour confirmer ton compte. »
+   « Quand ton compte est créé, écris-moi "c'est fait". Si tu en as déjà un, connecte-toi sur cette page avec "Sign in", puis écris-moi la même chose. »
+   Attends sa réponse.
+3. Lance :
    ```
    ~/.waveprom/installer/bin/installer.sh github
    ```
    Elle ouvre une page et imprime `Code : <code>`. Dis :
-   « Une page GitHub vient de s'ouvrir : c'est là que WaveProm range ses pages. »
-   « Clique sur "Continue with Google" et choisis ton adresse. Si tu n'as pas de compte, GitHub le crée à ce moment-là : garde ce qu'il propose et valide. Si tu en as déjà un, connecte-toi avec. »
-   « GitHub demande ensuite un code. Il est déjà copié : colle-le avec Cmd+V. Le voici au cas où : <code> »
+   « Une nouvelle page GitHub te demande un code. Il est déjà copié, colle-le avec Cmd+V. Le voici au cas où : <code> »
+   « Si elle te demande d'abord de te connecter, mets ton e-mail et ton mot de passe. »
    « Clique sur "Continue", puis sur le bouton vert "Authorize". Je continue tout seul dès que c'est fait. »
-   Si elle imprime `GitHub : connecté`, passe à l'étape 3 sans rien dire.
-3. Lance :
+   Si elle imprime `GitHub : connecté`, passe à l'étape 4 sans rien dire.
+4. Lance :
    ```
    ~/.waveprom/installer/bin/installer.sh finish
    ```
-4. Sur `C'est prêt.`, dis :
+5. Sur `C'est prêt.`, dis :
    « C'est prêt. Une nouvelle conversation vient de s'ouvrir, avec ton premier message déjà écrit : appuie sur Entrée. »
 
 ## Suite de chaque ligne imprimée
@@ -48,22 +58,36 @@ Lance chaque commande avec le délai maximal de l'outil Bash, 600000 ms.
 - **`Invitation : la page ouverte attend la personne`** : dis « Une page de WaveProm vient de s'ouvrir : clique sur le bouton vert pour nous rejoindre. », relance.
 - **`Invitation : le serveur de l'agence a répondu`** : attends 60 secondes, relance, 3 fois au plus. Ensuite, traite-la comme `Code refusé`.
 - **`Code refusé par l'agence`**, code 5 : dis « Ton code ne marche plus. Réponds au mail de WaveProm, l'agence t'en envoie un nouveau. »
-  - Quand la personne donne un nouveau code, relance la commande `start` du README avec lui, puis l'étape 3.
+  - Quand la personne donne un nouveau code, relance la commande `start` du README avec lui, puis l'étape 4.
 - **`Mac sans puce Apple`**, code 5 : dis « Ce Mac est trop ancien pour WaveProm. Réponds au mail de WaveProm, l'agence te dit quoi faire. »
 - **Autre ligne, code 1** : répare, relance.
 
 ## Suite de ce que dit la personne sur la page GitHub
 
-- **Elle n'a pas de page, ou GitHub ne lui a pas demandé de code** : relance `installer.sh github`, dis « La page revient. Colle le code avec Cmd+V : <code> », puis l'étape 3.
-- **GitHub refuse, bloque ou affiche « Too many requests »** : lance
+Pendant la création du compte, étape 2 :
+
+- **Son adresse est déjà utilisée** : lance `open https://github.com/password_reset`, dis « Tu as déjà un compte à cette adresse. Demande un nouveau mot de passe sur la page qui vient de s'ouvrir, connecte-toi, puis écris-moi "c'est fait". »
+- **GitHub refuse, bloque, tourne en boucle ou affiche « Too many requests »** : lance `open -a Safari https://github.com/signup`, ou `open -a "Google Chrome" https://github.com/signup` si la première page était dans Safari.
+  Dis « GitHub bloque dans cette fenêtre, ça arrive. J'ouvre la même page ailleurs, refais la même chose. » À l'étape 3, ajoute alors `--other-browser` à la commande.
+- **GitHub refuse encore** : lance `caffeinate -i sleep 1800` en arrière-plan, avec `run_in_background`.
+  Dis « GitHub reçoit trop de demandes en ce moment. Tu n'as rien à faire : je réessaie dans une demi-heure et je te préviens ici. Laisse ton Mac allumé et Claude ouvert. »
+  Quand elle finit, reprends à l'étape 2.
+
+Pendant la connexion, étape 3 :
+
+- **Elle n'a pas de page, ou GitHub ne lui a pas demandé de code** : relance `installer.sh github`, dis « La page revient. Colle le code avec Cmd+V : <code> », puis l'étape 4.
+- **GitHub refuse ou bloque** : lance
   ```
   ~/.waveprom/installer/bin/installer.sh github --other-browser
   ```
-  Dis « GitHub bloque dans cette fenêtre, ça arrive. J'ouvre la même page ailleurs : refais la même chose. Ton code : <code> », puis l'étape 3.
+  Dis « GitHub bloque dans cette fenêtre, ça arrive. J'ouvre la même page ailleurs, refais la même chose. Ton code : <code> », puis l'étape 4.
 - **GitHub refuse encore** : lance cette commande en arrière-plan, avec `run_in_background`
   ```
   ~/.waveprom/installer/bin/installer.sh github --later
   ```
   Dis « GitHub reçoit trop de demandes en ce moment. Tu n'as rien à faire : je réessaie dans une demi-heure et je te préviens ici. Laisse ton Mac allumé et Claude ouvert. »
-  Quand elle imprime `Code : <code>`, reprends à l'étape 2 sans la relancer, aux phrases.
+  Quand elle imprime `Code : <code>`, reprends à l'étape 3 sans la relancer, aux phrases.
+
+À tout moment :
+
 - **Elle a tout fermé** : le bouton « Démarrer » du mail reprend où elle en était.
